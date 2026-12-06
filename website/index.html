@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V2G 城市地下能源枢纽 · 地下立体停车与储能调峰系统</title>
+<meta name="description" content="基于 V2G 技术的城市核心区地下立体停车与储能调峰系统：以地下圆筒式立体车库为载体，整合双向充放电、固定储能与智能调度，把停放的新能源车聚合为可调度的城市柔性能源资源。" />
+<meta name="theme-color" content="#0a1a2c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1a2c'/%3E%3Cellipse cx='16' cy='10' rx='8' ry='3' fill='none' stroke='%232fe3a8' stroke-width='1.6'/%3E%3Cellipse cx='16' cy='16' rx='8' ry='3' fill='none' stroke='%232fe3a8' stroke-width='1.6' opacity='.7'/%3E%3Cellipse cx='16' cy='22' rx='8' ry='3' fill='none' stroke='%232fe3a8' stroke-width='1.6' opacity='.4'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/css/style.css" />
+<script type="importmap">
+{ "imports": { "three": "./assets/js/vendor/three.module.js" } }
+</script>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
+</head>
+<body>
+
+<div class="page-shader" id="pageShader" aria-hidden="true"></div>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <ellipse cx="20" cy="12" rx="11" ry="4.2" />
+        <ellipse cx="20" cy="19" rx="11" ry="4.2" opacity=".72" />
+        <ellipse cx="20" cy="26" rx="11" ry="4.2" opacity=".45" />
+        <path d="M9 12v14M31 12v14" />
+      </svg>
+      <span class="brand-text">
+        <strong>V2G 城市地下能源枢纽</strong>
+        <small>地下立体停车 · 储能调峰</small>
+      </span>
+    </a>
+
+    <div class="header-actions">
+    <nav class="nav" id="nav">
+      <span class="nav-thumb" aria-hidden="true"></span>
+      <a href="#problem">问题</a>
+      <a href="#solution">方案</a>
+      <a href="#tech">技术</a>
+      <a href="#model">模型</a>
+      <a href="#data">数据</a>
+      <a href="#business">商业</a>
+      <a href="#roadmap">路线</a>
+      <a href="#team">团队</a>
+    </nav>
+
+    <button class="search-btn" id="searchOpen" aria-label="搜索本站" aria-expanded="false" aria-controls="searchPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.4" />
+        <path d="M16 16l5 5" />
+      </svg>
+      <span>搜索</span>
+    </button>
+
+    <button class="nav-toggle" id="navToggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+    </div>
+  </div>
+
+    <!-- 搜索面板：从按钮位置展开 -->
+    <div class="search-panel" id="searchPanel" hidden>
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-ico">
+          <circle cx="11" cy="11" r="6.4" />
+          <path d="M16 16l5 5" />
+        </svg>
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+               placeholder="搜索本站：储能、375 kW、成本、团队成员…" aria-label="搜索本站内容" />
+        <kbd class="search-kbd">Esc</kbd>
+      </div>
+      <div class="search-body">
+        <div class="search-hot" id="searchHot">
+          <span class="sh-label">热门</span>
+          <button type="button" data-q="储能">储能</button>
+          <button type="button" data-q="V2G">V2G</button>
+          <button type="button" data-q="车位">车位</button>
+          <button type="button" data-q="调度">调度</button>
+          <button type="button" data-q="消防">消防</button>
+          <button type="button" data-q="375">375 kW</button>
+          <button type="button" data-q="投资回收">投资回收</button>
+        </div>
+        <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+      </div>
+    </div>
+</header>
+
+<!-- ============ 首屏 ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-shader" id="heroShader"></div>
+    <div class="hero-scrim"></div>
+    <div class="hero-grid"></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>大学生创新训练项目 · 国家级（省级）</p>
+
+      <!-- ★ 首屏大标题：改这两行文字（<br /> 是换行，可留可删） -->
+      <h1>
+        把地下车库<br />变成城市的<span class="hl">柔性能源节点</span>
+      </h1>
+
+      <!-- ★ 首屏副标题 -->
+      <p class="lead">
+        在 20 层地下圆筒式立体车库中部署双向充电、固定储能与智能调度，
+        让每一辆停放的新能源车，同时成为电网可调度的储能资源——
+        一套系统同时回应“停车难”与“调峰难”。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#solution">了解系统方案
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#data">查看测算情景</a>
+      </div>
+
+      <ul class="hero-tags">
+        <li>车—桩—库—网协同</li>
+        <li>ISO 15118</li>
+        <li>磷酸铁锂储能</li>
+        <li>服务“双碳”战略</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <svg class="ring" viewBox="0 0 480 480" role="img" aria-label="系统结构示意图：地下车库、双向充电桩、固定储能与电网围绕能源管理系统协同运行">
+        <defs>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#cfc2ff" stop-opacity=".42" />
+            <stop offset="100%" stop-color="#cfc2ff" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="ringStroke" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cfc2ff" stop-opacity=".9" />
+            <stop offset="50%" stop-color="#ffb3d6" stop-opacity=".5" />
+            <stop offset="100%" stop-color="#cfc2ff" stop-opacity=".15" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="240" cy="240" r="210" fill="url(#coreGlow)" />
+
+        <!-- 轨道 -->
+        <circle class="orbit orbit-outer" cx="240" cy="240" r="168" />
+        <circle class="orbit orbit-inner" cx="240" cy="240" r="96" stroke="url(#ringStroke)" />
+
+        <!-- 能量流连线 -->
+        <g class="links">
+          <path d="M240 72 L240 148" />
+          <path d="M408 240 L332 240" />
+          <path d="M240 408 L240 332" />
+          <path d="M72 240 L148 240" />
+        </g>
+
+        <!-- 中心核 -->
+        <circle cx="240" cy="240" r="62" class="core" />
+        <text x="240" y="234" class="svg-core-title" text-anchor="middle">EMS</text>
+        <text x="240" y="254" class="svg-core-sub" text-anchor="middle">能源管理系统</text>
+
+        <!-- 四个节点 -->
+        <g class="node">
+          <circle cx="240" cy="72" r="34" />
+          <text x="240" y="68" class="svg-node-title" text-anchor="middle">车库</text>
+          <text x="240" y="85" class="svg-node-sub" text-anchor="middle">20 层 · 400 位</text>
+        </g>
+        <g class="node">
+          <circle cx="408" cy="240" r="34" />
+          <text x="408" y="236" class="svg-node-title" text-anchor="middle">充电桩</text>
+          <text x="408" y="253" class="svg-node-sub" text-anchor="middle">双向 7/22 kW</text>
+        </g>
+        <g class="node">
+          <circle cx="240" cy="408" r="34" />
+          <text x="240" y="404" class="svg-node-title" text-anchor="middle">储能</text>
+          <text x="240" y="421" class="svg-node-sub" text-anchor="middle">0.5–2 MWh</text>
+        </g>
+        <g class="node">
+          <circle cx="72" cy="240" r="34" />
+          <text x="72" y="236" class="svg-node-title" text-anchor="middle">电网</text>
+          <text x="72" y="253" class="svg-node-sub" text-anchor="middle">削峰填谷</text>
+        </g>
+
+        <!-- 流动粒子 -->
+        <circle class="particle p1" cx="240" cy="148" r="3.4" />
+        <circle class="particle p2" cx="332" cy="240" r="3.4" />
+        <circle class="particle p3" cx="240" cy="332" r="3.4" />
+        <circle class="particle p4" cx="148" cy="240" r="3.4" />
+      </svg>
+      <p class="visual-note">系统结构示意 · 能量与信息双向流动</p>
+    </div>
+  </div>
+
+  <!-- 关键指标条 -->
+  <div class="wrap">
+    <!-- ★ 首屏四个大数字：直接改页面上的数字即可，动画会自动跟随 -->
+    <ul class="stats">
+      <li>
+        <span class="stat-num"><b class="count">400</b><i>个</i></span>
+        <span class="stat-label">示范车位规模</span>
+      </li>
+      <li>
+        <span class="stat-num"><b class="count">20</b><i>层</i></span>
+        <span class="stat-label">地下圆筒式布局</span>
+      </li>
+      <li>
+        <span class="stat-num"><b>0.5–2</b><i>MWh</i></span>
+        <span class="stat-label">固定储能配置区间</span>
+      </li>
+      <li>
+        <span class="stat-num"><b class="count">375</b><i>kW</i></span>
+        <span class="stat-label">基准情景理论聚合容量</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<main>
+
+<!-- ============ 01 问题 ============ -->
+<section class="section" id="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">01 / 问题</p>
+      <h2>同一片核心区，两重压力叠加</h2>
+      <p class="sec-lead">
+        核心商圈、三甲医院、交通枢纽的地面空间已经见底，而新能源车又把充电负荷集中压在同一张配电网的晚高峰上。
+        车位的短缺与电力的紧张，本质上是同一个空间问题的两面。
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card card-problem reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>
+        </div>
+        <h3>空间压力</h3>
+        <p>核心区地面土地稀缺，新增车位与公共空间直接竞争；传统停车场占地大，普通立体车库又与能源系统彼此割裂。地下空间可集约开发，但要同时解决地质、基坑、结构、消防与疏散。</p>
+        <p class="card-foot">存量基础：全国机械式泊位约 985 万个</p>
+      </article>
+
+      <article class="card card-problem reveal" style="--d:.08s">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        </div>
+        <h3>电力压力</h3>
+        <p>车辆在相同时段集中充电，局部配电网峰值被抬高；光伏、风电出力波动又需要灵活资源补偿。只加桩会加剧负荷，只建储能又缺少稳定的用户与场景。</p>
+        <p class="card-foot">全国新能源车约 4600 万辆，渗透率 12.5%–13%</p>
+      </article>
+
+      <article class="card card-problem reveal" style="--d:.16s">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10Z"/></svg>
+        </div>
+        <h3>用户顾虑</h3>
+        <p>车主担心放电伤电池、担心取车时电量不够、担心收益算不清。授权、结算与退出机制如果不透明，再好的调度策略也无法落地。</p>
+        <p class="card-foot">核心约束：SOC 下限、离场目标电量、电池温度</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 方案 ============ -->
+<section class="section section-alt" id="solution">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">02 / 方案</p>
+      <h2>一套空间，四层系统</h2>
+      <p class="sec-lead">
+        不是把四个设备买回来拼在一起，而是从设计阶段就把结构、机械、电气、储能、消防与运营放进同一个设计边界。
+        四层自上而下贯通，四个模块既能独立交付，也能整体集成。
+      </p>
+    </div>
+
+    <div class="arch">
+      <div class="arch-copy reveal">
+        <h3 class="arch-title">四层系统架构</h3>
+        <ol class="arch-list">
+          <li>
+            <span class="arch-idx">L4</span>
+            <div>
+              <h4>数字运营与用户服务</h4>
+              <p>预约、V2G 授权、充放电记录、账单结算、运营工作台与场地方看板。</p>
+            </div>
+          </li>
+          <li>
+            <span class="arch-idx">L3</span>
+            <div>
+              <h4>控制与能源管理</h4>
+              <p>EMS、负荷与电价预测、SOC/SOH 监测、调度优化引擎、安全联锁与故障处理。</p>
+            </div>
+          </li>
+          <li>
+            <span class="arch-idx">L2</span>
+            <div>
+              <h4>能量设备</h4>
+              <p>双向充电桩、车辆动力电池、磷酸铁锂储能、PCS、BMS、配电与保护。</p>
+            </div>
+          </li>
+          <li>
+            <span class="arch-idx">L1</span>
+            <div>
+              <h4>空间与机械</h4>
+              <p>圆筒式车库、垂直升降、横移机构、载车板、回转盘、疏散与排烟。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="arch-diagram reveal" style="--d:.1s">
+        <div class="layer layer-4">
+          <span class="layer-tag">L4</span>
+          <div class="layer-body">
+            <strong>数字运营</strong>
+            <span>App / 小程序 · 结算 · 看板</span>
+          </div>
+        </div>
+        <div class="layer layer-3">
+          <span class="layer-tag">L3</span>
+          <div class="layer-body">
+            <strong>能源管理</strong>
+            <span>EMS · 预测 · 调度引擎</span>
+          </div>
+        </div>
+        <div class="layer layer-2">
+          <span class="layer-tag">L2</span>
+          <div class="layer-body">
+            <strong>能量设备</strong>
+            <span>双向桩 · 储能 · PCS / BMS</span>
+          </div>
+        </div>
+        <div class="layer layer-1">
+          <span class="layer-tag">L1</span>
+          <div class="layer-body">
+            <strong>空间机械</strong>
+            <span>圆筒车库 · 升降 · 横移 · 回转</span>
+          </div>
+        </div>
+        <p class="diagram-note">能量流自下而上汇聚，调度指令自上而下下达</p>
+      </div>
+    </div>
+
+    <div class="module-grid">
+      <article class="module reveal">
+        <span class="module-no">M1</span>
+        <h3>地下车库模块</h3>
+        <p>圆筒式结构、垂直升降、横移与回转，降低地面占用，提高核心区停车供给。</p>
+        <p class="module-value">价值：把“占地”变成“容量”</p>
+      </article>
+      <article class="module reveal" style="--d:.06s">
+        <span class="module-no">M2</span>
+        <h3>V2G 充放模块</h3>
+        <p>双向充电桩、身份认证、通信、计量与安全保护，把车辆变成可管理、可计量的分布式储能。</p>
+        <p class="module-value">价值：把“停车”变成“资源”</p>
+      </article>
+      <article class="module reveal" style="--d:.12s">
+        <span class="module-no">M3</span>
+        <h3>储能调峰模块</h3>
+        <p>磷酸铁锂电池、PCS、BMS、EMS、消防与热管理，降低充电冲击、承接削峰填谷。</p>
+        <p class="module-value">价值：把“冲击”变成“缓冲”</p>
+      </article>
+      <article class="module reveal" style="--d:.18s">
+        <span class="module-no">M4</span>
+        <h3>数字运营模块</h3>
+        <p>预约、停车、充放电、收益分配、监控与报表，降低运营复杂度、提升收益透明度。</p>
+        <p class="module-value">价值：把“设备”变成“服务”</p>
+      </article>
+    </div>
+
+    <div class="innovation reveal">
+      <h3 class="innovation-title">四个创新支点</h3>
+      <ul class="innovation-list">
+        <li><b>场景</b>首次把 V2G 系统性用于地下立体停车与夜间长时停放场景</li>
+        <li><b>模式</b>“车—桩—库—网”四位一体，交通、能源、空间协同</li>
+        <li><b>模型</b>以用户效用最大化为目标，兼顾经济性、电池健康与便利性</li>
+        <li><b>机制</b>动态停车定价与 V2G 收益联动，提升用户参与意愿</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 技术 ============ -->
+<section class="section" id="tech">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">03 / 技术</p>
+      <h2>四项关键技术</h2>
+      <p class="sec-lead">
+        结构决定能不能建，电气决定能不能并，储存决定稳不稳，算法决定值不值。
+        四者互相约束，必须一起设计。
+      </p>
+    </div>
+
+    <div class="tech-block reveal">
+      <div class="tech-copy">
+        <p class="tech-no">T1 · 空间</p>
+        <h3>地下圆筒式立体车库</h3>
+        <p>车位沿圆周布置，垂直升降配合横移与回转盘，实现车辆正向驶入驶出。以 400 车位、20 层为示范设计基准，并规划 200 / 300 / 400 车位三档标准设计包，尽量统一柱网、层高、机械接口与消防分区。</p>
+        <ul class="tick-list">
+          <li>核心区深基坑方案比选：地下连续墙 / 沉井 / 装配式组合结构</li>
+          <li>存取效率以离散事件仿真校核，优化电梯数量与调度逻辑</li>
+          <li>地下消防：分区疏散、机械排烟、自动报警、充电区独立监测</li>
+        </ul>
+        <p class="tech-caveat">结构方案处于设计验证阶段；正式建设前须由具备资质的单位完成地勘、结构计算、施工图审查与消防专项设计。</p>
+      </div>
+      <div class="tech-visual">
+        <div class="cyl-figure">
+          <svg viewBox="0 0 320 340" aria-label="地下圆筒式立体车库层叠示意">
+            <defs>
+              <linearGradient id="cylTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cfc2ff" stop-opacity=".30"/>
+                <stop offset="100%" stop-color="#cfc2ff" stop-opacity=".06"/>
+              </linearGradient>
+            </defs>
+            <g class="cyl-levels">
+              <ellipse cx="160" cy="60" rx="118" ry="30" class="cyl-l" style="--i:0"/>
+              <ellipse cx="160" cy="84" rx="118" ry="30" class="cyl-l" style="--i:1"/>
+              <ellipse cx="160" cy="108" rx="118" ry="30" class="cyl-l" style="--i:2"/>
+              <ellipse cx="160" cy="132" rx="118" ry="30" class="cyl-l" style="--i:3"/>
+              <ellipse cx="160" cy="156" rx="118" ry="30" class="cyl-l" style="--i:4"/>
+              <ellipse cx="160" cy="180" rx="118" ry="30" class="cyl-l" style="--i:5"/>
+              <ellipse cx="160" cy="204" rx="118" ry="30" class="cyl-l" style="--i:6"/>
+              <ellipse cx="160" cy="228" rx="118" ry="30" class="cyl-l" style="--i:7"/>
+              <ellipse cx="160" cy="252" rx="118" ry="30" class="cyl-l" style="--i:8"/>
+            </g>
+            <ellipse cx="160" cy="60" rx="118" ry="30" fill="url(#cylTop)" stroke="#cfc2ff" stroke-opacity=".55"/>
+            <path d="M42 60v192M278 60v192" stroke="#cfc2ff" stroke-opacity=".28" stroke-dasharray="4 6"/>
+            <line x1="160" y1="8" x2="160" y2="300" stroke="#ffb3d6" stroke-opacity=".5" stroke-dasharray="2 8"/>
+            <circle cx="160" cy="300" r="5" fill="#ffb3d6"/>
+            <text x="160" y="324" class="svg-fig-label" text-anchor="middle">垂直升降通道</text>
+          </svg>
+        </div>
+        <p class="figure-cap">圆筒式布置示意 · 层数仅示意，非施工图</p>
+      </div>
+    </div>
+
+    <div class="tech-block reverse reveal">
+      <div class="tech-copy">
+        <p class="tech-no">T2 · 双向</p>
+        <h3>V2G 双向充放电系统</h3>
+        <p>在用户授权与电池安全约束下，车辆既能从电网充电，也能在合适时段向场站或电网反向放电。充电桩按 7 kW / 22 kW 功率等级调研选型，通信方向对齐 ISO 15118，并设计桩—车、桩—云、用户端三条数据链路。</p>
+        <ul class="tick-list">
+          <li>身份认证、计量计费与充放电授权闭环</li>
+          <li>过流 / 过压 / 欠压 / 漏电 / 防雷 / 枪温监测保护</li>
+          <li>退出条件明确：未授权、SOC 触底、温度异常、即将离场一律退出</li>
+        </ul>
+      </div>
+      <div class="tech-visual">
+        <figure class="figure-card">
+          <img src="assets/img/v2g-diagram.png" alt="V2G 示意图：电网、可再生能源、充电桩与车辆之间的能量双向流动" loading="lazy" />
+          <figcaption>图 1　V2G 能量双向流动示意</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="tech-block reveal">
+      <div class="tech-copy">
+        <p class="tech-no">T3 · 缓冲</p>
+        <h3>固定储能与可再生能源耦合</h3>
+        <p>以磷酸铁锂为选型方向，按 500 kWh、1 MWh、2 MWh 三种情景做典型日仿真比选。储能不是备用品，它承担四件事：吸收多车同时充电的瞬时冲击、为 V2G 调度提供站内可控缓冲、在通信中断时独立执行安全动作、以及平滑光伏出力。</p>
+        <ul class="tick-list">
+          <li>容量配置依据：车位规模、桩功率、到达规律、变压器余量、峰谷差</li>
+          <li>PCS 双向变流 + BMS 温度/均衡/SOC·SOH 估算 + EMS 统一调度</li>
+          <li>光伏为可选模块，建议 50–200 kWp，需先评估顶棚与日照条件</li>
+        </ul>
+      </div>
+      <div class="tech-visual">
+        <div class="metric-panel">
+          <div class="metric-row">
+            <span class="metric-key">储能容量情景</span>
+            <span class="metric-val">0.5 / 1 / 2 MWh</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-key">电池技术路线</span>
+            <span class="metric-val">磷酸铁锂</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-key">核心设备</span>
+            <span class="metric-val">PCS · BMS · EMS</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-key">可选光伏</span>
+            <span class="metric-val">50–200 kWp</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-key">主要作用</span>
+            <span class="metric-val">削峰填谷 · 功率缓冲</span>
+          </div>
+          <p class="metric-note">以上为规划参数与情景假设，需经设备选型与仿真验证后确定。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tech-block reverse reveal">
+      <div class="tech-copy">
+        <p class="tech-no">T4 · 算法</p>
+        <h3>智能调度与用户效用模型</h3>
+        <p>系统不追求放电量最大，而是在停车便利、用户收益、电池健康与调度风险之间求平衡。目标是让用户愿意长期参与，而不是被一次性激励透支电池。</p>
+        <div class="formula">
+          <span class="formula-main">max U = αP + βR − γD − λC</span>
+          <span class="formula-key">P 停车便利　R 经济收益　D 电池损耗　C 违约风险</span>
+        </div>
+        <ul class="tick-list">
+          <li>多时间尺度：日前计划 → 日内 15 分钟滚动 → 实时保护</li>
+          <li>站内优先级：用户行程与电池安全 &gt; 光伏消纳 &gt; 储能缓冲 &gt; V2G 响应</li>
+          <li>求解路径：混合整数规划 / 规则引擎 + 模型预测控制</li>
+        </ul>
+      </div>
+      <div class="tech-visual">
+        <figure class="figure-card figure-tall">
+          <img src="assets/img/ev-flow.png" alt="电动汽车充放电控制流程图：从获取电池状态、判断电量与里程焦虑，到比较放电收益与电池损耗成本后决定充放电" loading="lazy" />
+          <figcaption>图 2　EV 充放电控制流程</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 三维模型 ============ -->
+<section class="section section-model" id="model">
+  <div class="wrap model-wrap">
+    <div class="model-head reveal">
+      <p class="sec-no">04 / 三维</p>
+      <h2>方案就在这儿，<br />可以转着看</h2>
+      <p class="sec-lead">
+        圆筒式车库的完整三维模型。模型做了一处剖切，转到正面就能看到内部：
+        中央升降通道、20 层楼层板、沿环向停放的车辆，以及地面的充电桩与储能舱。
+      </p>
+      <ul class="model-facts">
+        <li><b>34.8</b><span>米 · 外径</span></li>
+        <li><b>52</b><span>米 · 地下深度</span></li>
+        <li><b>20</b><span>层车位</span></li>
+        <li><b>75,228</b><span>三角面 · 21 种材质</span></li>
+      </ul>
+      <p class="model-note">
+        模型由 Revit / 3ds Max 几何转换而来，用于方案展示与空间关系核验，不作为施工依据。
+      </p>
+    </div>
+
+    <div class="viewer reveal" id="viewer" style="--d:.1s">
+      <div class="viewer-canvas" id="viewerCanvas"></div>
+      <div class="viewer-tag"><span></span>圆筒式车库 · 20 层 · 400 位</div>
+
+      <div class="viewer-loading" id="viewerLoading">
+        <span class="vl-text" id="vlText">正在载入模型…</span>
+        <span class="vl-bar"><i id="vlFill"></i></span>
+      </div>
+
+      <div class="viewer-error" id="viewerError" hidden>
+        <p>当前浏览器没能启动 3D 渲染（可能是关闭了硬件加速）。<br />
+          可以 <a href="assets/models/garage.glb" download>下载模型文件</a>，或用 Chrome / Edge 打开本页再试。</p>
+      </div>
+
+      <div class="viewer-hud">
+        <div class="viewer-tools">
+          <button type="button" class="vbtn is-on" data-action="rotate">自动旋转</button>
+          <button type="button" class="vbtn" data-action="reset">重置视角</button>
+          <button type="button" class="vbtn" data-action="full">全屏</button>
+        </div>
+        <p class="viewer-hint">拖拽旋转 · 滚轮缩放</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 数据 ============ -->
+<section class="section section-dark" id="data">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">05 / 测算</p>
+      <h2>一个站，能聚合多少可调容量？</h2>
+      <p class="sec-lead">
+        聚合容量不是车位数乘以功率。只有新能源车、具备双向能力且用户授权的车辆才会计入，
+        还要受 SOC、离场时间与变压器余量限制。下面三档情景用于说明规模逻辑，不是设备额定值。
+      </p>
+    </div>
+
+    <div class="scenario reveal">
+      <div class="scenario-tabs" role="tablist" aria-label="情景选择">
+        <span class="tab-thumb" aria-hidden="true"></span>
+        <button class="tab" role="tab" data-scenario="low" aria-selected="false">保守情景</button>
+        <button class="tab is-active" role="tab" data-scenario="base" aria-selected="true">基准情景</button>
+        <button class="tab" role="tab" data-scenario="high" aria-selected="false">积极情景</button>
+      </div>
+
+      <div class="scenario-body">
+        <div class="scenario-left">
+          <div class="scenario-headline">
+            <span class="sh-num"><b id="aggValue">375</b><i>kW</i></span>
+            <span class="sh-label">理论聚合容量 · 基准情景</span>
+          </div>
+
+          <dl class="scenario-metrics">
+            <div><dt>单站车位数</dt><dd><b id="valSlots">300</b> 位</dd></div>
+            <div><dt>可参与 V2G 比例</dt><dd><b id="valRatio">25</b> %</dd></div>
+            <div><dt>单车平均可控功率</dt><dd><b id="valPower">5</b> kW</dd></div>
+            <div><dt>日均参与时长</dt><dd><b id="valHours">3</b> h</dd></div>
+          </dl>
+        </div>
+
+        <div class="capacity-chart">
+          <p class="cap-title">三档情景 · 理论聚合容量</p>
+          <div class="cap-row" data-cap="low">
+            <span class="cap-name">保守 · 200 位</span>
+            <div class="cap-track"><div class="cap-bar" style="--w: 9.2%"></div></div>
+            <span class="cap-val">90<span>kW</span></span>
+          </div>
+          <div class="cap-row is-active" data-cap="base">
+            <span class="cap-name">基准 · 300 位</span>
+            <div class="cap-track"><div class="cap-bar" style="--w: 38.3%"></div></div>
+            <span class="cap-val">375<span>kW</span></span>
+          </div>
+          <div class="cap-row" data-cap="high">
+            <span class="cap-name">积极 · 400 位</span>
+            <div class="cap-track"><div class="cap-bar" style="--w: 100%"></div></div>
+            <span class="cap-val">980<span>kW</span></span>
+          </div>
+          <p class="cap-axis">0 — 980 kW（按车位数 × 参与率 × 单车功率估算）</p>
+        </div>
+      </div>
+
+      <p class="scenario-note">
+        <b>读法：</b>理论聚合容量 = 车位数 × 参与比例 × 单车功率。它与“可持续可调电量”不是同一个概念——
+        后者还要扣除可用率、响应时长、SOC 与网络损耗。所有数值均为规划测算情景。
+      </p>
+    </div>
+
+    <div class="data-cards">
+      <article class="data-card reveal">
+        <span class="data-num">985 万</span>
+        <p>截至 2024 年底全国机械式立体车库累计泊位，是“存量泊位能源化升级”的测算基础。</p>
+      </article>
+      <article class="data-card reveal" style="--d:.08s">
+        <span class="data-num">9 城 / 30 项</span>
+        <p>2026 年 3 月首批车网互动规模化应用试点名单，V2G 正从单点示范走向规模化。</p>
+      </article>
+      <article class="data-card reveal" style="--d:.16s">
+        <span class="data-num">300 kW</span>
+        <p>荷兰乌得勒支 V2G 共享汽车项目 50 辆车的高峰放电能力，计划扩展至 500 辆。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 商业 ============ -->
+<section class="section" id="business">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">06 / 商业</p>
+      <h2>四类收入，一条复制路径</h2>
+      <p class="sec-lead">
+        项目的交付物不是一批充电桩或一套车库设备，而是一套可运营系统：
+        设计方法、设备组合、软件平台、收益规则与现场运维。
+      </p>
+    </div>
+
+    <div class="revenue">
+      <article class="rev-card reveal">
+        <span class="rev-no">01</span>
+        <h3>停车服务</h3>
+        <p>按时长、时段与会员体系收费，高峰高费率、平峰中费率、夜间低费率。</p>
+      </article>
+      <article class="rev-card reveal" style="--d:.06s">
+        <span class="rev-no">02</span>
+        <h3>充电服务</h3>
+        <p>充电服务费与会员增值服务，提升桩利用率与用户黏性。</p>
+      </article>
+      <article class="rev-card reveal" style="--d:.12s">
+        <span class="rev-no">03</span>
+        <h3>V2G 与储能</h3>
+        <p>峰谷价差、需求响应、辅助服务与容量补偿，取决于当地市场规则。</p>
+      </article>
+      <article class="rev-card reveal" style="--d:.18s">
+        <span class="rev-no">04</span>
+        <h3>平台与技术</h3>
+        <p>向复制站点输出 SaaS、调度、结算与运维服务。</p>
+      </article>
+    </div>
+
+    <div class="path reveal">
+      <h3 class="path-title">商业化路径</h3>
+      <ol class="path-steps">
+        <li><b>高校示范</b><span>小规模验证技术与流程</span></li>
+        <li><b>单场景标杆</b><span>医院 / 商业综合体联合建设</span></li>
+        <li><b>城市联营</b><span>与停车平台、能源公司复制</span></li>
+        <li><b>标准化输出</b><span>设计包 · 软件模块 · 运营手册</span></li>
+      </ol>
+    </div>
+
+    <div class="stakeholders reveal">
+      <h3 class="path-title">五方各取所需</h3>
+      <div class="stake-grid">
+        <div class="stake"><h4>场地方</h4><p>投入空间与用电条件，获得停车分成、资产增值与绿色示范品牌。</p></div>
+        <div class="stake"><h4>项目团队</h4><p>投入方案、集成与平台，获得技术服务费与运营分成。</p></div>
+        <div class="stake"><h4>设备伙伴</h4><p>投入车库、桩、储能与施工，获得设备销售与长期运维。</p></div>
+        <div class="stake"><h4>电网伙伴</h4><p>提供电价、调度接口与结算，获得可调负荷与响应能力。</p></div>
+        <div class="stake"><h4>车主</h4><p>授权车辆可调能力，获得放电收益、停车与充电优惠。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 路线 ============ -->
+<section class="section section-alt" id="roadmap">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">07 / 路线</p>
+      <h2>从示范站到标准设计包</h2>
+      <p class="sec-lead">
+        24 个月商业化路线与 12 个月大创考核周期并行推进：前者用于验证产品与模式，后者用于交付结题成果。
+      </p>
+    </div>
+
+    <ol class="timeline">
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 1—3 月</p>
+        <h3>需求验证与选址</h3>
+        <p>长沙核心区停车与充电调研，形成 3 个候选场景，筛选合作场地方与外部导师。</p>
+      </li>
+      <li class="tl-item reveal" style="--d:.06s">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 4—6 月</p>
+        <h3>方案深化与设备询价</h3>
+        <p>完善 200/300/400 车位标准包，完成双向桩、储能与安全设备选型，建立首站投资与运营测算。</p>
+      </li>
+      <li class="tl-item reveal" style="--d:.12s">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 7—10 月</p>
+        <h3>首站设计与平台原型</h3>
+        <p>建筑、结构、机电、消防与能源系统协同设计；预约、授权、调度、账单原型；典型日仿真。</p>
+      </li>
+      <li class="tl-item reveal" style="--d:.18s">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 11—15 月</p>
+        <h3>示范建设与联调</h3>
+        <p>合作场景设备接入，充电、储能与 V2G 联调，安全测试与用户封闭测试。</p>
+      </li>
+      <li class="tl-item reveal" style="--d:.24s">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 16—20 月</p>
+        <h3>运营验证与迭代</h3>
+        <p>运行预约、停车、充放电与结算流程，跟踪参与率、响应成功率与设备可用率。</p>
+      </li>
+      <li class="tl-item reveal" style="--d:.3s">
+        <span class="tl-dot"></span>
+        <p class="tl-time">第 21—24 月</p>
+        <h3>成果固化与复制</h3>
+        <p>形成设计标准包、软件模块、运营手册与商业方案，对接第二个场景。</p>
+      </li>
+    </ol>
+
+    <div class="milestone reveal">
+      <div class="ms"><span>3</span><p>个候选站址</p></div>
+      <div class="ms"><span>1</span><p>套标准设计包</p></div>
+      <div class="ms"><span>1</span><p>个示范运营闭环</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 团队 ============ -->
+<section class="section" id="team">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="sec-no">08 / 团队</p>
+      <h2>四个方向，一条完整的工程链</h2>
+      <p class="sec-lead">
+        团队成员均来自城市地下空间工程专业，按结构、市场、运营、数据四条线分工，
+        并由地下工程方向教师提供指导与资源对接。
+      </p>
+    </div>
+
+    <!-- ★ 团队成员：复制一整段 <article class="member"> … </article> 就能加一个人 -->
+    <div class="team-grid">
+      <article class="member reveal">
+        <div class="avatar">王</div>
+        <h3>王海荣</h3>
+        <p class="member-role">项目负责人 · 结构、机械与统筹</p>
+        <p>总体方案、地下结构设计、车库机械结构与设备布置、三维建模、进度管理与对外沟通。</p>
+      </article>
+      <article class="member reveal" style="--d:.06s">
+        <div class="avatar">杜</div>
+        <h3>杜金纯</h3>
+        <p class="member-role">市场与商务</p>
+        <p>需求调研、客户访谈、商业模式、合作方案与成本测算。</p>
+      </article>
+      <article class="member reveal" style="--d:.12s">
+        <div class="avatar">汤</div>
+        <h3>汤诗涵</h3>
+        <p class="member-role">用户研究与运营设计</p>
+        <p>用户画像、服务流程、界面原型、运营规则与展示材料。</p>
+      </article>
+      <article class="member reveal" style="--d:.18s">
+        <div class="avatar">殷</div>
+        <h3>殷雨欣</h3>
+        <p class="member-role">数据与综合事务</p>
+        <p>资料整理、问卷数据、文献归档、会议记录与成果管理。</p>
+      </article>
+      <article class="member member-advisor reveal" style="--d:.24s">
+        <div class="avatar">蒋</div>
+        <h3>蒋冲</h3>
+        <p class="member-role">指导教师 · 教授</p>
+        <p>资源与安全工程学院城地系副主任，指导地下空间工程、结构安全与项目实施。</p>
+      </article>
+    </div>
+
+    <div class="team-gap reveal">
+      <h3>正在补齐的能力</h3>
+      <p>团队现有短板集中在电气与算法侧，已明确三条补强路径：</p>
+      <ul class="gap-list">
+        <li><b>电气与电力市场</b>联合电气工程、自动化专业师生与综合能源公司</li>
+        <li><b>算法与平台</b>引入计算机 / 软件工程伙伴，优先用规则型优化与现成工具箱</li>
+        <li><b>设备与施工</b>对接立体车库、充电桩、储能厂商与设计院，获取真实参数与造价</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 结尾 CTA ============ -->
+<section class="cta-band">
+  <div class="wrap cta-inner reveal">
+    <div>
+      <h2>让每一度电，都在对的时间流动</h2>
+      <p>从一间车库开始，验证“交通—能源—空间”协同的城市基础设施新范式。</p>
+    </div>
+    <a class="btn btn-primary" href="#top">回到顶部
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V4M3.5 8.5 8 4l4.5 4.5"/></svg>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <strong>基于 V2G 技术的城市核心区地下立体停车与储能调峰系统设计</strong>
+      <p>中南大学 · 资源与安全工程学院 · 城市地下空间工程</p>
+      <p>大学生创新训练项目（2026.04 — 2027.04）</p>
+    </div>
+    <div class="footer-nav">
+      <a href="#problem">问题</a>
+      <a href="#solution">方案</a>
+      <a href="#tech">技术</a>
+      <a href="#model">模型</a>
+      <a href="#data">数据</a>
+      <a href="#business">商业</a>
+      <a href="#roadmap">路线</a>
+      <a href="#team">团队</a>
+    </div>
+  </div>
+
+  <div class="wrap footer-note">
+    <p>
+      数据声明：本站所有车位数、层数、储能容量、功率、聚合容量与市场数据均为项目规划参数或情景假设，
+      用于说明技术逻辑与规模关系，不代表已建成、已并网或已通过工程审查。正式建设前须完成地质勘察、
+      结构计算、施工图审查、并网评估与消防专项设计。
+    </p>
+    <p class="footer-copy">© 2026 V2G 城市地下能源枢纽项目组 · 本站为静态展示页面</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script type="module" src="assets/js/model-viewer.js"></script>
+<script type="module" src="assets/js/mesh-bg.js"></script>
+</body>
+</html>
